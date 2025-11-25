@@ -1,0 +1,88 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Event List</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f4f4f4;
+        }
+    </style>
+</head>
+<body>
+    <h1>Events</h1>
+    <table id="eventsTable">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>All Day</th>
+                <th>Created At</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Events will be injected here -->
+        </tbody>
+    </table>
+
+    <script>
+        // Replace with your actual API endpoint
+        const apiUrl = "http://localhost:5000/api/events";
+
+        async function loadEvents() {
+            try {
+                const response = await fetch(apiUrl);
+                const events = await response.json();
+
+                const tableBody = document.querySelector("#eventsTable tbody");
+                tableBody.innerHTML = "";
+
+                events.forEach(event => {
+                    const row = document.createElement("tr");
+
+                    row.innerHTML = `
+                        <td>${event.id}</td>
+                        <td>${event.title}</td>
+                        <td>${event.description}</td>
+                        <td>${new Date(event.startdate).toLocaleString()}</td>
+                        <td>${new Date(event.enddate).toLocaleString()}</td>
+                        <td>${event.allDay ? "Yes" : "No"}</td>
+                        <td>${new Date(event.createdAt).toLocaleString()}</td>
+                    `;
+
+                    tableBody.appendChild(row);
+                });
+            } catch (error) {
+                console.error("Error loading events:", error);
+            }
+        }
+
+        // Load events when page loads
+        window.onload = loadEvents;
+    </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+﻿@page "/Events";
+@using BlazorApp.Model
+
+<h1 class="mb-3">EventList</h1>
+
+@if(Events == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <a class="btn btn-primary"  mb-3 me-2 href="/Events/Create">Add Event </a>
+
+
+     <table class="m-5">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Date</th>
+                <th>All Day</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach( var evt in Events)
+            {
+                <tr>
+                    <td>@evt.Id</td>
+                    <td>@evt.Title</td>
+                    <td>@evt.Description</td>
+                    <td>@evt.Startdate.ToShortDateString()</td>
+                    <td>
+                        @if (evt.AllDay)
+                        {
+                            <span class="badge rounded-pill text-bg-success">Yes</span>
+
+                        }
+                        else
+                        {
+                            <span class="badge rounded-pill text-bg-warning">No</span>
+                        }
+                    </td>
+                    <td style="white-space:nowrap ; width: 10px">
+                        <a class="btn btn-primary btn-sm" href="/Events/Edit/@evt.Id">Edit</a>
+                        <button class="btn btn-danger btn-sm">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+         
+        </table>
+}
+@inject HttpClient http
+@code {
+    private List <Event>? Events{ get; set; }
+
+    // private List<Event> Events { get; set; } = new List<Event>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Events = await http.GetFromJsonAsync<List<Event>>("api/Events");
+    }
+
+}

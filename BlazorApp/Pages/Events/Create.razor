@@ -1,0 +1,97 @@
+﻿@page "/Events/Create";
+@using BlazorApp.Model
+@using System.Text.Json.Nodes
+<h3>Create</h3>
+
+<div class="row mb-5">
+    <div class="col-lg-8">
+        <h1 class="mb-5"> Create  New Event</h1>
+
+        <div class="row mb-3">
+            <label class="col-md-4 col-form-label">Title</label>
+            <div class="col-md-8">
+                <input class="form-control" @bind=EventDtoData.Title />
+                <span class="text-danger">@Errors["Title"]?[0]</span>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <label class="col-md-4 col-form-label">Start Date</label>
+            <div class="col-md-8">
+                <input type="datetime-local" class="form-control" @bind=EventDtoData.Startdate />
+                <span class="text-danger">@Errors["Startdate"]?[0]</span>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <label class="col-md-4 col-form-label">End Date</label>
+            <div class="col-md-8">
+                <input type="datetime-local" class="form-control" @bind=EventDtoData.Enddate />
+                <span class="text-danger">@Errors["Enddate"]?[0]</span>
+            </div>
+        </div>
+
+    
+
+        <div class="row mb-3">
+            <label class="col-md-4 col-form-label">Description</label>
+            <div class="col-md-8">
+                <input class="form-control" @bind=EventDtoData.Description />
+                <span class="text-danger">@Errors["Description"]?[0]</span>
+            </div>
+        </div>
+
+
+        <div class="row mb-3">
+            <div class="col-md-8 offset-md-4">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="gridcheck1" @bind=EventDtoData.AllDay />
+                    <label class="form-check-label">AllDay</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 d-grid">
+                <button class="btn btn-primary" @onclick="SaveEvent">Save</button>
+            </div>
+            <div class="col-md-6 d-grid">
+                <a class="btn btn-outline-warning" href="/Events">Cancel</a>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
+@inject HttpClient http
+@inject NavigationManager navmanager
+@code {
+    public EvetDto EventDtoData { get; set; } = new();
+    public JsonNode Errors { get; set; } = new JsonObject();
+
+    private async Task SaveEvent()
+    {
+        var Response = await http.PostAsJsonAsync("api/Events", EventDtoData);
+        if(Response.IsSuccessStatusCode)
+        {
+            navmanager.NavigateTo("/Events");
+        }
+        else
+        {
+            var strResponse = await Response.Content.ReadAsStringAsync();
+            Console.WriteLine("Json Response : \n" +strResponse);
+            try
+            {
+                var JsonResponse = JsonNode.Parse(strResponse);
+                Errors = JsonResponse?["error"]?? new JsonObject();
+
+            }
+            catch
+            {
+                
+            }
+        }
+    }
+}
