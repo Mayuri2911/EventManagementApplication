@@ -1,0 +1,144 @@
+﻿@page "/Events/Edit/{Id:int}"
+@using BlazorApp.Model
+@using System.Text.Json.Nodes
+@using static System.Net.WebRequestMethods
+
+<div class="row mb-5">
+    <div class="col-lg-8">
+        <h1 class="mb-5"> Edit  New Event</h1>
+
+        @if (EventData == null)
+        {
+            <p><em>Loading....</em></p>
+        }
+        else
+        {
+            <div class="row mb-3">
+                <label class="col-md-4 col-form-label">Event Id</label>
+                <div class="col-md-8">
+                    <input class="form-control-plaintext" readonly value=@Id/>
+                    
+                </div>
+            </div>
+        
+        <div class="row mb-3">
+            <label class="col-md-4 col-form-label">Title</label>
+            <div class="col-md-8">
+                <input class="form-control"
+                       @bind=EventDataDto.Title />
+                <span class="text-danger">@Errors["Title"]?[0]</span>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <label class="col-md-4 col-form-label">Start Date</label>
+            <div class="col-md-8">
+                <input type="datetime-local" class="form-control" @bind=EventDataDto.Startdate />
+                <span class="text-danger">@Errors["Startdate"]?[0]</span>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <label class="col-md-4 col-form-label">End Date</label>
+            <div class="col-md-8">
+                <input type="datetime-local" class="form-control" @bind=EventDataDto.Enddate />
+                <span class="text-danger">@Errors["Enddate"]?[0]</span>
+            </div>
+        </div>
+
+
+
+        <div class="row mb-3">
+            <label class="col-md-4 col-form-label">Description</label>
+            <div class="col-md-8">
+                <input class="form-control" @bind=EventDataDto.Description />
+                <span class="text-danger">@Errors["Description"]?[0]</span>
+            </div>
+        </div>
+
+
+        <div class="row mb-3">
+            <div class="col-md-8 offset-md-4">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="gridcheck1" @bind=EventDataDto.AllDay />
+                    <label class="form-check-label">AllDay</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 d-grid">
+                <button class="btn btn-primary" @onclick="SaveEvent">Save</button>
+            </div>
+            <div class="col-md-6 d-grid">
+                <a class="btn btn-outline-warning" href="/Events">Cancel</a>
+            </div>
+        </div>
+        }
+    </div>
+    
+</div>
+
+
+
+
+@inject HttpClient Http
+@inject NavigationManager navmanager
+
+@code {
+
+    [Parameter]
+    public int Id { get; set; }
+
+    public Event? EventData = null;
+
+    public EvetDto EventDataDto { get; set; } = new();
+
+    public JsonNode Errors { get; set; } = new JsonObject();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            EventData =await Http.GetFromJsonAsync<Event>("api/Events" +Id);
+            EventDataDto.Title = EventData ?.Title?? "";
+            EventDataDto.Description = EventData?.Description?? "";
+            EventDataDto.Startdate = EventData?.Startdate?? DateTime.Now;
+            EventDataDto.Enddate = EventData?.Enddate?? DateTime.Now;
+            EventDataDto.AllDay = EventData?.AllDay?? false;
+        }
+        catch(Exception ex)
+        {
+            Console.WriteLine("Exception"+ ex.Message);
+        }
+
+
+
+
+    }
+
+    private async Task SaveEvent()
+    {
+        var Response = await Http.PutAsJsonAsync("api/Events/" +Id, EventDataDto);
+        if (Response.IsSuccessStatusCode)
+        {
+            navmanager.NavigateTo("/Events");
+        }
+        else
+        {
+            var strResponse = await Response.Content.ReadAsStringAsync();
+            Console.WriteLine("Json Response : \n" +strResponse);
+            try
+            {
+                var JsonResponse = JsonNode.Parse(strResponse);
+                Errors = JsonResponse?["error"]?? new JsonObject();
+
+            }
+            catch
+            {
+
+            }
+        }
+    }
+
+}

@@ -44,7 +44,7 @@ else
                     </td>
                     <td style="white-space:nowrap ; width: 10px">
                         <a class="btn btn-primary btn-sm" href="/Events/Edit/@evt.Id">Edit</a>
-                        <button class="btn btn-danger btn-sm">Delete</button>
+                        <button class="btn btn-danger btn-sm" @onclick="async () => await DeleteEvent(evt.Id)">Delete</button>
                     </td>
                 </tr>
             }
@@ -62,5 +62,9 @@ else
     {
         Events = await http.GetFromJsonAsync<List<Event>>("api/Events");
     }
-
+    protected async  Task DeleteEvent(int Id)
+    {
+        await http.DeleteAsync("api/Events/" +Id);
+        Events = await http.GetFromJsonAsync<List<Event>>("api/Events");
+    }
 }
